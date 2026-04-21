@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Grammar Trainer</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+        }
+        
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .main-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .topic-selection {
+            margin-bottom: 30px;
+        }
+        
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .topic-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 20px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+        
+        .topic-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #00d9ff;
+            transform: translateY(-2px);
+        }
+        
+        .topic-btn.active {
+            background: linear-gradient(135deg, #00d9ff22, #00ff8822);
+            border-color: #00ff88;
+        }
+        
+        .exercise-area {
+            display: none;
+        }
+        
+        .exercise-area.visible {
+            display: block;
+        }
+        
+        .exercise-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .exercise-text {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .sentence-blanks {
+            font-size: 1.3em;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+        
+        .blank {
+            display: inline-block;
+            min-width: 120px;
+            border-bottom: 2px solid #00d9ff;
+            text-align: center;
+            padding: 0 10px;
+            margin: 0 5px;
+            color: #00d9ff;
+            font-weight: bold;
+        }
+        
+        .answer-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        
+        .answer-input:focus {
+            outline: none;
+            border-color: #00d9ff;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .answer-input.correct {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+        
+        .answer-input.incorrect {
+            border-color: #ff4757;
+            background: rgba(255, 71, 87, 0.1);
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            margin-right: 10px;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .feedback.visible {
+            display: block;
+        }
+        
+        .feedback.correct {
+            background: rgba(0, 255, 136, 0.15);
+            border: 1px solid #00ff88;
+        }
+        
+        .feedback.incorrect {
+            background: rgba(255, 71, 87, 0.15);
+            border: 1px solid #ff4757;
+        }
+        
+        .feedback-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .feedback.correct .feedback-title {
+            color: #00ff88;
+        }
+        
+        .feedback.incorrect .feedback-title {
+            color: #ff4757;
+        }
+        
+        .answers-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        .answers-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .answers-panel {
+            display: none;
+            margin-top: 15px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+        
+        .answers-panel.visible {
+            display: block;
+        }
+        
+        .answers-panel ul {
+            list-style: none;
+            margin-top: 10px;
+        }
+        
+        .answers-panel li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .answers-panel li:last-child {
+            border-bottom: none;
+        }
+        
+        .chat-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+        
+        .chat-header {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 10px;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 15px;
+            border-radius: 12px;
+            max-width: 85%;
+            line-height: 1.5;
+        }
+        
+        .message.user {
+            background: rgba(0, 217, 255, 0.2);
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message.bot {
+            background: rgba(255, 255, 255, 0.1);
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message .role {
+            font-size: 0.8em;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+        
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 0.95em;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: #00d9ff;
+        }
+        
+        .chat-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .api-key-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 0.9em;
+        }
+        
+        .api-key-input:focus {
+            outline: none;
+            border-color: #00d9ff;
+        }
+        
+        .api-key-section {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .api-key-section label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            opacity: 0.7;
+        }
+        
+        .new-topic-btn {
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .new-topic-btn.visible {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-panel">
+            <h1>English Grammar Trainer</h1>
+            
+            <div class="api-key-section">
+                <label>API Key (OpenAI):</label>
+                <input type="hidden" id="apiKey" class="api-key-input" value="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">
+            </div>
+            
+            <div class="topic-selection" id="topicSelection">
+                <h2>Выберите тему:</h2>
+                <div class="topic-grid">
+                    <button class="topic-btn" data-topic="present-simple">Present Simple</button>
+                    <button class="topic-btn" data-topic="past-simple">Past Simple</button>
+                    <button class="topic-btn" data-topic="present-continuous">Present Continuous</button>
+                    <button class="topic-btn" data-topic="present-perfect">Present Perfect</button>
+                    <button class="topic-btn" data-topic="future-simple">Future Simple</button>
+                    <button class="topic-btn" data-topic="conditionals-zero">Conditionals: Zero</button>
+                    <button class="topic-btn" data-topic="conditionals-first">Conditionals: First</button>
+                    <button class="topic-btn" data-topic="conditionals-second">Conditionals: Second</button>
+                    <button class="topic-btn" data-topic="passive-voice">Passive Voice</button>
+                    <button class="topic-btn" data-topic="modals">Modals (can, must, should)</button>
+                    <button class="topic-btn" data-topic="articles">Articles (a, an, the)</button>
+                    <button class="topic-btn" data-topic="prepositions">Prepositions</button>
+                </div>
+            </div>
+            
+            <div class="exercise-area" id="exerciseArea">
+                <h2 id="currentTopicTitle">Задание</h2>
+                
+                <div class="exercise-card">
+                    <div class="exercise-text" id="exerciseText"></div>
+                    <div class="sentence-blanks" id="sentenceBlanks"></div>
+                    
+                    <input type="text" id="userAnswer" class="answer-input" placeholder="Введите ваш ответ...">
+                    
+                    <div>
+                        <button class="btn btn-primary" id="checkBtn">Проверить</button>
+                        <button class="btn btn-secondary" id="newExerciseBtn">Новое задание</button>
+                    </div>
+                    
+                    <div class="feedback" id="feedback">
+                        <div class="feedback-title"></div>
+                        <div class="feedback-text"></div>
+                    </div>
+                    
+                    <button class="answers-toggle" id="answersToggle">Показать правильный ответ</button>
+                    <div class="answers-panel" id="answersPanel">
+                        <ul id="answersList"></ul>
+                    </div>
+                    
+                    <button class="btn btn-primary new-topic-btn" id="newTopicBtn">Выбрать новую тему</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-panel">
+            <div class="chat-header">Чат с ИИ</div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="role">Assistant</div>
+                    Привет! Я могу помочь вам с вопросами по грамматике или текущему заданию. Спросите меня что-нибудь!
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" class="chat-input" placeholder="Введите вопрос...">
+                <button class="btn btn-primary" id="sendChatBtn">Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const grammarTopics = {
+            'present-simple': {
+                title: 'Present Simple',
+                exercises: [
+                    {
+                        instruction: 'Раскройте скобки, используя Present Simple:',
+                        sentence: 'She (work) ___ as a teacher.',
+                        answers: ['works'],
+                        explanation: 'В Present Simple с third person singular к глаголу добавляется -s: She works.'
+                    },
+                    {
+                        instruction: 'Задайте вопрос к предложению:',
+                        sentence: 'They (play) football every Sunday.',
+                        answers: ['Do they play football every Sunday?'],
+                        explanation: 'Для образования вопроса в Present Simple используется Did + инфинитив (без -s) для множественного числа.'
+                    },
+                    {
+                        instruction: 'Раскройте скобки, используя отрицательную форму:',
+                        sentence: 'He (not/like) ___ coffee.',
+                        answers: ["doesn't like"],
+                        explanation: "В отрицании с third person singular используется doesn't + инфинитив (без -s)."
+                    },
+                    {
+                        instruction: 'Задайте специальный вопрос (Where...):',
+                        sentence: 'My brother lives in London.',
+                        answers: ['Where does my brother live?'],
+                        explanation: 'Специальные вопросы начинаются с вопросительного слова, затем следует порядок слов вопроса.'
+                    }
+                ]
+            },
+            'past-simple': {
+                title: 'Past Simple',
+                exercises: [
+                    {
+                        instruction: 'Раскройте скобки, используя Past Simple:',
+                        sentence: 'Yesterday I (go) ___ to the cinema.',
+                        answers: ['went'],
+                        explanation: 'Неправильные глаголы имеют особую форму в Past Simple. Go -> went.'
+                    },
+                    {
+                        instruction: 'Раскройте скобки, используя Past Simple:',
+                        sentence: 'She (study) French last year.',
+                        answers: ['studied'],
+                        explanation: 'Правильные глаголы получают -ed в Past Simple.'
+                    },
+                    {
+                        instruction: 'Задайте вопрос:',
+                        sentence: 'They (finish) the project on Monday.',
+                        answers: ['Did they finish the project on Monday?'],
+                        explanation: 'Для образования вопроса в Past Simple используется Did + инфинитив.'
+                    }
+                ]
+            },
+            'present-continuous': {
+                title: 'Present Continuous',
+                exercises: [
+                    {
+                        instruction: 'Раскройте скобки, используя Present Continuous:',
+                        sentence: 'Look! The baby (cry) ___.',
+                        answers: ['is crying'],
+                        explanation: 'Present Continuous образуется: am/is/are + глагол с -ing.'
+                    },
+                    {
+                        instruction: 'Задайте вопрос:',
+                        sentence: 'He (read) a book now.',
+                        answers: ['Is he reading a book now?'],
+                        explanation: 'Вопрос образуется перестановкой am/is/are на первое место.'
+                    },
+                    {
+                        instruction: 'Отрицательная форма:',
+                        sentence: 'We (not/wait) ___ for you.',
+                        answers: ["aren't waiting"],
+                        explanation: "В отрицании not ставится после am/is/are."
+                    }
+                ]
+            },
+            'present-perfect': {
+                title: 'Present Perfect',
+                exercises: [
+                    {
+                        instruction: 'Раскройте скобки, используя Present Perfect:',
+                        sentence: 'I (never/be) ___ to Paris.',
+                        answers: ['have never been'],
+                        explanation: 'Present Perfect: have/has + Past Participle. never = ещё никогда.'
+                    },
+                    {
+                        instruction: 'Раскройте скобки:',
+                        sentence: 'She (already/eat) ___ breakfast.',
+                        answers: ['has already eaten'],
+                        explanation: 'Already (уже) употребляется с утвердительной формой Present Perfect.'
+                    },
+                    {
+                        instruction: 'Задайте вопрос с "How long...":',
+                        sentence: 'They live in Moscow.',
+                        answers: ['How long have they lived in Moscow?'],
+                        explanation: 'How long употребляется с Present Perfect для вопроса о длительности.'
+                    }
+                ]
+            },
+            'future-simple': {
+                title: 'Future Simple',
+                exercises: [
+                    {
+                        instruction: 'Раскройте скобки, используя Future Simple:',
+                        sentence: 'I (call) ___ you tomorrow.',
+                        answers: ['will call'],
+                        explanation: 'Future Simple образуется: will + инфинитив (без to).'
+                    },
+                    {
+                        instruction: 'Задайте вопрос:',
+                        sentence: 'She (come) to the party next week.',
+                        answers: ['Will she come to the party next week?'],
+                        explanation: 'Для вопроса will ставится перед подлежащим.'
+                    },
+                    {
+                        instruction: 'Отрицательная форма:',
+                        sentence: 'It (not/rain) ___ tomorrow.',
+                        answers: ["won't rain"],
+                        explanation: "Сокращение will not = won't."
+                    }
+                ]
+            },
+            'conditionals-zero': {
+                title: 'Conditionals: Zero',
+                exercises: [
+                    {
+                        instruction: 'Заполните пропуск (Conditional Zero):',
+                        sentence: 'If you (heat) ___ water, it boils.',
+                        answers: ['heat'],
+                        explanation: 'Zero Conditional описывает общие истины. Обе части - Present Simple.'
+                    },
+                    {
+                        instruction: 'Заполните пропуск:',
+                        sentence: 'Plants (die) ___ if they don\'t get water.',
+                        answers: ['die'],
+                        explanation: 'Zero Conditional: if + Present Simple, Present Simple.'
+                    },
+                    {
+                        instruction: 'Переформулируйте используя if:',
+                        sentence: 'When the sun sets, it gets dark.',
+                        answers: ['If the sun sets, it gets dark.'],
+                        explanation: 'Zero Conditional можно выразить через when или if с одинаковым значением.'
+                    }
+                ]
+            },
+            'conditionals-first': {
+                title: 'Conditionals: First',
+                exercises: [
+                    {
+                        instruction: 'Заполните пропуск (First Conditional):',
+                        sentence: 'If it (rain) ___, I will stay home.',
+                        answers: ['rains'],
+                        explanation: 'First Conditional: if + Present Simple, will + инфинитив (реальное условие в будущем).'
+                    },
+                    {
+                        instruction: 'Заполните пропуск:',
+                        sentence: 'She (not/go) ___ to the beach if the weather is bad.',
+                        answers: ["won't go"],
+                        explanation: 'В First Conditional will выражает будущее действие.'
+                    },
+                    {
+                        instruction: 'Задайте вопрос:',
+                        sentence: 'If you study hard, you will pass the exam.',
+                        answers: ['Will you pass the exam if you study hard?'],
+                        explanation: 'Вопрос можно образовать, поставив will в начало.'
+                    }
+                ]
+            },
+            'conditionals-second': {
+                title: 'Conditionals: Second',
+                exercises: [
+                    {
+                        instruction: 'Заполните пропуск (Second Conditional):',
+                        sentence: 'If I (be) ___ rich, I would buy a yacht.',
+                        answers: ['were', 'was'],
+                        explanation: 'Second Conditional: if + Past Simple, would + инфинитив (гипотетическое условие).'
+                    },
+                    {
+                        instruction: 'Заполните пропуск:',
+                        sentence: 'She (not/talk) ___ to him if she were angry.',
+                        answers: ["wouldn't talk"],
+                        explanation: 'Отрицание: would + not + инфинитив.'
+                    },
+                    {
+                        instruction: 'Заполните пропуск:',
+                        sentence: 'If he (have) ___ more time, he would learn Spanish.',
+                        answers: ['had'],
+                        explanation: 'Even if структура также требует Past Simple в if-части.'
+                    }
+                ]
+            },
+            'passive-voice': {
+                title: 'Passive Voice',
+                exercises: [
+                    {
+                        instruction: 'Переведите в Passive:',
+                        sentence: 'They build houses. -> Houses ___ by them.',
+                        answers: ['are built'],
+                        explanation: 'Passive: be + Past Participle. Present Simple Passive: am/is/are + V3.'
+                    },
+                    {
+                        instruction: 'Переведите в Passive:',
+                        sentence: 'She wrote a letter. -> A letter ___ by her.',
+                        answers: ['was written'],
+                        explanation: 'Past Simple Passive: was/were + V3.'
+                    },
+                    {
+                        instruction: 'Переведите в Passive:',
+                        sentence: 'They will build a new school. -> A new school ___ soon.',
+                        answers: ['will be built'],
+                        explanation: 'Future Simple Passive: will be + V3.'
+                    },
+                    {
+                        instruction: 'Переведите в Passive:',
+                        sentence: 'Someone is cleaning the room. -> The room ___ .',
+                        answers: ['is being cleaned'],
+                        explanation: 'Present Continuous Passive: am/is/are being + V3.'
+                    }
+                ]
+            },
+            'modals': {
+                title: 'Modals (can, must, should)',
+                exercises: [
+                    {
+                        instruction: 'Выберите модальный глагол:',
+                        sentence: 'You ___ speak English fluently. (способность)',
+                        answers: ['can'],
+                        explanation: 'Can выражает способность/умение что-то делать.'
+                    },
+                    {
+                        instruction: 'Выберите модальный глагол:',
+                        sentence: 'You ___ do your homework. (обязанность)',
+                        answers: ['must'],
+                        explanation: 'Must выражает сильную обязанность/необходимость.'
+                    },
+                    {
+                        instruction: 'Выберите модальный глагол:',
+                        sentence: 'You ___ eat more vegetables. (совет)',
+                        answers: ['should'],
+                        explanation: 'Should выражает совет/рекомендацию.'
+                    },
+                    {
+                        instruction: 'Отрицательная форма:',
+                        sentence: 'You ___ smoke here. (запрет)',
+                        answers: ["can't", 'cannot', "mustn't"],
+                        explanation: "Can't или mustn't выражают запрет."
+                    }
+                ]
+            },
+            'articles': {
+                title: 'Articles (a, an, the)',
+                exercises: [
+                    {
+                        instruction: 'Вставьте артикль:',
+                        sentence: 'I have ___ apple.',
+                        answers: ['an', 'a'],
+                        explanation: 'A/an употребляется с исчисляемыми существительными. An перед гласным звуком.'
+                    },
+                    {
+                        instruction: 'Вставьте артикль:',
+                        sentence: '___ sun is bright today.',
+                        answers: ['The'],
+                        explanation: 'The употребляется с уникальными объектами (sun, moon, earth).'
+                    },
+                    {
+                        instruction: 'Вставьте артикль:',
+                        sentence: 'She is ___ student.',
+                        answers: ['a'],
+                        explanation: 'A употребляется перед согласным звуком: a student.'
+                    },
+                    {
+                        instruction: 'Вставьте артикль:',
+                        sentence: 'I went to ___ hospital yesterday.',
+                        answers: ['the', 'a'],
+                        explanation: 'С некоторыми существительными (hospital, school) артикль может отсутствовать.'
+                    }
+                ]
+            },
+            'prepositions': {
+                title: 'Prepositions',
+                exercises: [
+                    {
+                        instruction: 'Вставьте предлог:',
+                        sentence: 'She arrived ___ Monday.',
+                        answers: ['on'],
+                        explanation: 'С днями недели употребляется предлог on.'
+                    },
+                    {
+                        instruction: 'Вставьте предлог:',
+                        sentence: 'I will be there ___ 3 o\'clock.',
+                        answers: ['at'],
+                        explanation: 'С точным временем употребляется предлог at.'
+                    },
+                    {
+                        instruction: 'Вставьте предлог:',
+                        sentence: 'He lives ___ London.',
+                        answers: ['in'],
+                        explanation: 'С городами и странами употребляется предлог in.'
+                    },
+                    {
+                        instruction: 'Вставьте предлог:',
+                        sentence: 'She is married ___ John.',
+                        answers: ['to'],
+                        explanation: 'С глаголом marry употребляется предлог to (married to).'
+                    }
+                ]
+            }
+        };
+
+        let currentTopic = null;
+        let currentExercise = null;
+        let attempts = 0;
+
+        document.querySelectorAll('.topic-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentTopic = btn.dataset.topic;
+                document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('topicSelection').style.display = 'none';
+                document.getElementById('exerciseArea').classList.add('visible');
+                generateExercise();
+            });
+        });
+
+        function generateExercise() {
+            const topic = grammarTopics[currentTopic];
+            const exercises = topic.exercises;
+            const randomIndex = Math.floor(Math.random() * exercises.length);
+            currentExercise = exercises[randomIndex];
+            attempts = 0;
+
+            document.getElementById('currentTopicTitle').textContent = topic.title;
+            document.getElementById('exerciseText').textContent = currentExercise.instruction;
+            
+            const sentence = currentExercise.sentence.replace('___', '<span class="blank">?</span>');
+            document.getElementById('sentenceBlanks').innerHTML = sentence;
+            
+            document.getElementById('userAnswer').value = '';
+            document.getElementById('userAnswer').className = 'answer-input';
+            document.getElementById('userAnswer').disabled = false;
+            document.getElementById('userAnswer').focus();
+            
+            document.getElementById('feedback').classList.remove('visible', 'correct', 'incorrect');
+            document.getElementById('answersPanel').classList.remove('visible');
+            
+            document.getElementById('answersList').innerHTML = '';
+            currentExercise.answers.forEach(answer => {
+                const li = document.createElement('li');
+                li.textContent = answer;
+                document.getElementById('answersList').appendChild(li);
+            });
+
+            document.getElementById('newExerciseBtn').style.display = 'inline-block';
+            document.getElementById('newTopicBtn').classList.remove('visible');
+        }
+
+        function checkAnswer() {
+            const userAnswer = document.getElementById('userAnswer').value.trim().toLowerCase();
+            const correctAnswers = currentExercise.answers.map(a => a.toLowerCase());
+            
+            const isCorrect = correctAnswers.some(correct => {
+                return userAnswer === correct || 
+                       userAnswer === correct.replace(/[?.,]/g, '') ||
+                       correct.includes(userAnswer) && userAnswer.length > 3;
+            });
+
+            const feedback = document.getElementById('feedback');
+            feedback.classList.add('visible');
+
+            if (isCorrect) {
+                feedback.classList.remove('incorrect');
+                feedback.classList.add('correct');
+                feedback.querySelector('.feedback-title').textContent = 'Правильно!';
+                feedback.querySelector('.feedback-text').textContent = currentExercise.explanation;
+                document.getElementById('userAnswer').classList.add('correct');
+                document.getElementById('userAnswer').disabled = true;
+                document.getElementById('newExerciseBtn').style.display = 'inline-block';
+                document.getElementById('newTopicBtn').classList.add('visible');
+                attempts = 0;
+            } else {
+                attempts++;
+                feedback.classList.remove('correct');
+                feedback.classList.add('incorrect');
+                feedback.querySelector('.feedback-title').textContent = 'Неправильно. Попытка ' + attempts;
+                feedback.querySelector('.feedback-text').textContent = 'Попробуйте ещё раз.';
+                document.getElementById('userAnswer').classList.add('incorrect');
+                setTimeout(() => {
+                    document.getElementById('userAnswer').classList.remove('incorrect');
+                }, 500);
+            }
+        }
+
+        document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+
+        document.getElementById('userAnswer').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        document.getElementById('newExerciseBtn').addEventListener('click', generateExercise);
+
+        document.getElementById('newTopicBtn').addEventListener('click', () => {
+            document.getElementById('exerciseArea').classList.remove('visible');
+            document.getElementById('topicSelection').style.display = 'block';
+            currentTopic = null;
+            document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+        });
+
+        document.getElementById('answersToggle').addEventListener('click', () => {
+            const panel = document.getElementById('answersPanel');
+            const btn = document.getElementById('answersToggle');
+            if (panel.classList.contains('visible')) {
+                panel.classList.remove('visible');
+                btn.textContent = 'Показать правильный ответ';
+            } else {
+                panel.classList.add('visible');
+                btn.textContent = 'Скрыть правильный ответ';
+            }
+        });
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const messagesContainer = document.getElementById('chatMessages');
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            if (!apiKey) {
+                addMessage('bot', 'Пожалуйста, введите ваш API ключ в поле слева.');
+                return;
+            }
+
+            addMessage('user', message);
+            input.value = '';
+
+            const loadingMsg = addMessage('bot', 'Думаю...');
+
+            try {
+                let contextInfo = '';
+                if (currentExercise) {
+                    contextInfo = '\nТекущее задание: ' + currentExercise.instruction + '\nПредложение: ' + currentExercise.sentence + '\nПравильные ответы: ' + currentExercise.answers.join(', ');
+                }
+
+                const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + apiKey
+                    },
+                    body: JSON.stringify({
+                        model: 'openai/gpt-3.5-turbo',
+                        messages: [
+                            {
+                                role: 'system',
+                                content: 'Ты - дружелюбный помощник по изучению английской грамматики. Отвечай на русском языке, объясняя грамматику простым языком. Если ученик спрашивает о текущем задании, используй контекст. Будь краток и понятен.'
+                            },
+                            {
+                                role: 'user',
+                                content: message + contextInfo
+                            }
+                        ],
+                        max_tokens: 500,
+                        temperature: 0.7
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.choices && data.choices[0]) {
+                    loadingMsg.querySelector('.text').textContent = data.choices[0].message.content;
+                } else if (data.error) {
+                    loadingMsg.querySelector('.text').textContent = 'Ошибка: ' + (data.error.message || 'Проверьте API ключ');
+                } else {
+                    loadingMsg.querySelector('.text').textContent = 'Извините, произошла ошибка.';
+                }
+            } catch (error) {
+                loadingMsg.querySelector('.text').textContent = 'Ошибка соединения. Проверьте API ключ и подключение к интернету.';
+            }
+        }
+
+        function addMessage(role, text) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'message ' + role;
+            div.innerHTML = '<div class="role">' + (role === 'user' ? 'Вы' : 'Assistant') + '</div><div class="text">' + text + '</div>';
+            messagesContainer.appendChild(div);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            return div;
+        }
+
+        document.getElementById('sendChatBtn').addEventListener('click', sendMessage);
+        
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
